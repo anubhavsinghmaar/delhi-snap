@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SnapDelhi - Photographer's Planner</title>
+    <link rel="stylesheet" href="styles.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <!-- Three.js Library -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+</head>
+
+<body>
+
+    <!-- Floating Lines Background -->
+    <div id="floating-lines-background"></div>
+
+    <!-- Settings Button -->
+    <button id="settings-btn" class="icon-btn" aria-label="Settings">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path
+                d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.1a2 2 0 0 1-1-1.72v-.51a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z">
+            </path>
+            <circle cx="12" cy="12" r="3"></circle>
+        </svg>
+    </button>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>API Settings</h2>
+                <button id="close-settings" class="icon-btn close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p class="info-text">Your keys are stored locally in your browser and never sent to our servers.</p>
+
+                <div class="input-group">
+                    <label for="perplexity-key">Perplexity API Key</label>
+                    <input type="password" id="perplexity-key" placeholder="pplx-..." autocomplete="off">
+                    <small>Used for deep web research and live data.</small>
+                </div>
+
+                <div class="input-group">
+                    <label for="gemini-key">Google Gemini API Key</label>
+                    <input type="password" id="gemini-key" placeholder="AIza..." autocomplete="off">
+                    <small>Used for reasoning, summaries, and fun facts.</small>
+                </div>
+
+                <div class="modal-actions">
+                    <button id="save-keys-btn" class="btn primary">Save Keys</button>
+                    <button id="clear-keys-btn" class="btn danger">Clear Keys</button>
+                </div>
+                <p id="settings-status" class="status-msg"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <main class="container">
+
+        <!-- Header -->
+        <header class="app-header">
+            <h1 class="logo">SnapDelhi</h1>
+            <p class="subtitle">
+                A photographer-first planner for <span id="rotating-text-wrapper" class="rotating-text-wrapper"></span>
+            </p>
+        </header>
+
+        <!-- Search Section -->
+        <section id="search-section" class="search-container">
+            <div class="input-wrapper place-wrapper">
+                <label for="place-input" class="sr-only">Search Place</label>
+                <input type="text" id="place-input" placeholder="Search a place (e.g. 'indiya gate')"
+                    autocomplete="off">
+                <div id="suggestions-dropdown" class="dropdown hidden"></div>
+            </div>
+
+            <div class="input-wrapper date-wrapper">
+                <label for="date-input" class="sr-only">Select Date</label>
+                <input type="date" id="date-input">
+            </div>
+
+            <button id="generate-btn" class="btn primary large" disabled>Generate Snap Plan</button>
+        </section>
+
+        <!-- Error Container -->
+        <div id="error-container" class="error-msg hidden"></div>
+
+        <!-- Results Section -->
+        <section id="results-section" class="results-container hidden">
+            <div class="results-header">
+                <div class="title-row">
+                    <h2 id="result-place-name">Place Name</h2>
+                    <span id="result-date" class="badge date-badge">Date</span>
+                    <span id="cache-badge" class="badge cache-badge hidden">From Cache</span>
+                </div>
+                <p id="result-tagline" class="tagline">Tagline goes here...</p>
+                <button id="refresh-btn" class="btn secondary small hidden">Refresh Data</button>
+            </div>
+
+            <div class="cards-grid">
+                <!-- Summary Card -->
+                <div class="card summary-card">
+                    <h3>Snapshot</h3>
+                    <p id="summary-text">Loading summary...</p>
+                </div>
+
+                <!-- Weather Card -->
+                <div class="card weather-card">
+                    <h3>Weather & Light</h3>
+                    <div id="weather-content"></div>
+                </div>
+
+                <!-- Safety Card -->
+                <div class="card safety-card">
+                    <h3>Safety & Scams</h3>
+                    <div id="safety-content"></div>
+                </div>
+
+                <!-- Photography Guide Card -->
+                <div class="card photo-card">
+                    <h3>Photography Guide</h3>
+                    <div id="photo-content"></div>
+                </div>
+
+                <!-- Logistics Card -->
+                <div class="card logistics-card">
+                    <h3>Logistics</h3>
+                    <div id="logistics-content"></div>
+                </div>
+
+                <!-- Fun Facts Card -->
+                <div class="card facts-card">
+                    <h3>Did You Know?</h3>
+                    <div id="facts-content"></div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay hidden">
+        <div class="loader-content">
+            <div class="animated-dots">
+                <span></span><span></span><span></span>
+            </div>
+            <h2 id="loading-text">Scanning the city skies...</h2>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>

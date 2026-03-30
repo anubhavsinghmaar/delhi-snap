@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SnapDelhi - Photographer's Planner</title>
+    <!-- Google Fonts -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap');
+
+        :root {
+            --bg-color: #0f0f13;
+            --card-bg: rgba(30, 30, 40, 0.6);
+            --card-border: rgba(255, 255, 255, 0.1);
+            --primary-color: #8b5cf6;
+            --primary-hover: #7c3aed;
+            --text-main: #ffffff;
+            --text-muted: #a1a1aa;
+            --accent-color: #f472b6;
+            --danger-color: #ef4444;
+            --success-color: #10b981;
+            --font-heading: 'Outfit', sans-serif;
+            --font-body: 'Inter', sans-serif;
+            --radius-lg: 16px;
+            --radius-md: 8px;
+            --radius-sm: 4px;
+            --shadow-card: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --glass-backdrop: blur(12px);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            background-color: transparent;
+            color: var(--text-main);
+            font-family: var(--font-body);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Floating Lines Background */
+        #floating-lines-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            background-color: var(--bg-color);
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        #floating-lines-background canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            pointer-events: auto;
+        }
+
+        h1, h2, h3, h4 {
+            font-family: var(--font-heading);
+            font-weight: 600;
+        }
+
+        button {
+            cursor: pointer;
+            font-family: var(--font-body);
+            border: none;
+            outline: none;
+        }
+
+        .hidden { display: none !important; }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            border: 0;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 800px;
+            width: 90%;
+            text-align: center;
+            padding: 3rem 2.5rem;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+            background: rgba(10, 10, 20, 0.4);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37), inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
+        }
+
+        /* Header */
+        .app-header {
+            text-align: center;
+            margin-bottom: 3rem;
+            margin-top: 2rem;
+        }
+
+        .logo {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.02em;
+            display: inline-block;
+            background-image: linear-gradient(to right, #52296a, #002368, #7a295c, #52296a);
+            background-size: 300% 100%;
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            animation: gradient 5s linear infinite;
+        }
+
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            display: flex;
+            justify-content: center;
+            align-items: baseline;
+            gap: 0.3rem;
+        }
+
+        /* Rotating Text Styles */
+        .rotating-text-wrapper {
+            display: inline-flex;
+            overflow: hidden;
+            height: 1.3em;
+            vertical-align: bottom;
+            position: relative;
+            padding-bottom: 0.1em;
+        }
+
+        .char {
+            display: inline-block;
+            transform: translateY(100%);
+            opacity: 0;
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.5s;
+            min-width: 0.3em;
+        }
+
+        .char.in { transform: translateY(0); opacity: 1; }
+        .char.out { transform: translateY(-120%); opacity: 0; }
+
+        /* Settings Button */
+        #settings-btn {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-muted);
+            padding: 0.75rem;
+            border-radius: 50%;
+            transition: all 0.2s ease;
+            z-index: 100;
+        }
+
+        #settings-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-main);
+            transform: rotate(45deg);
+        }
+
+        /* Modal */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 1;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal.hidden { opacity: 0; pointer-events: none; }
+
+        .modal-content {
+            background: #18181b;
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-lg);
+            width: 90%;
+            max-width: 500px;
+            padding: 2rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+            transform: translateY(0);
+            transition: transform 0.3s ease;
+        }
+
+        .modal.hidden .modal-content { transform: translateY(20px); }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .close-btn {
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 1.5rem;
+        }
+
+        .input-group { margin-bottom: 1.5rem; }
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-main);
+            font-size: 0.9rem;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 0.75rem;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-md);
+            color: var(--text-main);
+            font-family: var(--font-body);
+        }
+
+        .input-group input:focus {
+            border-color: var(--primary-color);
+            outline: none;
+        }
+
+        .input-group small {
+            display: block;
+            margin-top: 0.4rem;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--radius-md);
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .btn.primary { background: var(--primary-color); color: white; }
+        .btn.primary:hover { background: var(--primary-hover); }
+        .btn.primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .btn.danger {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger-color);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+        .btn.danger:hover { background: rgba(239, 68, 68, 0.2); }
+
+        .btn.secondary { background: rgba(255, 255, 255, 0.1); color: var(--text-main); }
+        .btn.secondary:hover { background: rgba(255, 255, 255, 0.15); }
+
+        .btn.large { width: 100%; font-size: 1.1rem; padding: 1rem; }
+        .btn.small { padding: 0.4rem 0.8rem; font-size: 0.85rem; }
+
+        .status-msg {
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            text-align: center;
+            min-height: 1.2em;
+        }
+
+        /* Search Section */
+        .search-container {
+            max-width: 600px;
+            margin: 0 auto 3rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .input-wrapper { position: relative; }
+
+        .search-container input {
+            width: 100%;
+            padding: 1rem 1.25rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-lg);
+            color: var(--text-main);
+            font-size: 1.1rem;
+            transition: border-color 0.2s;
+        }
+
+        .search-container input:focus {
+            border-color: var(--primary-color);
+            outline: none;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        /* Dropdown */
+        .dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            margin-top: 0.5rem;
+            background: #1f1f25;
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-md);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+            z-index: 50;
+            max-height: 250px;
+            overflow-y: auto;
+        }
+
+        .dropdown-item {
+            padding: 0.8rem 1.25rem;
+            cursor: pointer;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            transition: background 0.1s;
+        }
+
+        .dropdown-item:last-child { border-bottom: none; }
+        .dropdown-item:hover { background: rgba(139, 92, 246, 0.1); }
+
+        /* Results Section */
+        .results-container { animation: fadeIn 0.5s ease-out; }
+        .results-header { margin-bottom: 2rem; text-align: center; }
+        .title-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 0.5rem;
+        }
+
+        .results-header h2 {
+            font-size: 2.5rem;
+            background: linear-gradient(to right, #fff, #e2e8f0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .date-badge { background: rgba(255, 255, 255, 0.1); color: var(--text-muted); }
+        .cache-badge { background: rgba(16, 185, 129, 0.15); color: var(--success-color); }
+
+        .tagline {
+            color: var(--accent-color);
+            font-size: 1.2rem;
+            font-weight: 300;
+            margin-bottom: 1rem;
+        }
+
+        /* Cards Grid */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            backdrop-filter: var(--glass-backdrop);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            transition: transform 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .card h3 {
+            margin-bottom: 1rem;
+            color: var(--primary-color);
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .summary-card {
+            grid-column: 1 / -1;
+            background: linear-gradient(135deg, rgba(30, 30, 40, 0.8), rgba(40, 30, 50, 0.6));
+        }
+
+        .summary-card p { font-size: 1.1rem; line-height: 1.6; }
+
+        .card ul { list-style-position: inside; margin-left: 0.5rem; }
+        .card li { margin-bottom: 0.5rem; color: #d4d4d8; }
+        .card p { color: #d4d4d8; line-height: 1.5; margin-bottom: 0.8rem; }
+
+        /* Loading Overlay */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #0f0f13;
+            z-index: 2000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        .loader-content { text-align: center; }
+
+        .animated-dots {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .animated-dots span {
+            width: 12px;
+            height: 12px;
+            background: var(--primary-color);
+            border-radius: 50%;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+
+        .animated-dots span:nth-child(1) { animation-delay: -0.32s; }
+        .animated-dots span:nth-child(2) { animation-delay: -0.16s; }
+
+        #loading-text {
+            font-weight: 300;
+            font-size: 1.5rem;
+            color: var(--text-muted);
+            min-width: 300px;
+        }
+
+        .error-msg {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #fca5a5;
+            padding: 1rem;
+            border-radius: var(--radius-md);
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 600px) {
+            .logo { font-size: 2.5rem; }
+            .results-header h2 { font-size: 2rem; }
+            .modal-content { width: 95%; padding: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Floating Lines Background (Canvas) -->
+    <div id="floating-lines-background"></div>
+
+    <!-- Settings Button -->
+    <button id="settings-btn" class="icon-btn" aria-label="Settings" onclick="openSettings()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.1a2 2 0 0 1-1-1.72v-.51a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+        </svg>
+    </button>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>API Settings</h2>
+                <button id="close-settings" class="icon-btn close-btn" onclick="closeSettings()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p class="info-text">Your keys are stored locally in your browser and never sent to our servers.</p>
+
+                <div class="input-group">
+                    <label for="perplexity-key">Perplexity API Key</label>
+                    <input type="password" id="perplexity-key" placeholder="pplx-..." autocomplete="off">
+                    <small>Used for deep web research and live data.</small>
+                </div>
+
+                <div class="input-group">
+                    <label for="gemini-key">Google Gemini API Key</label>
+                    <input type="password" id="gemini-key" placeholder="AIza..." autocomplete="off">
+                    <small>Used for reasoning, summaries, and fun facts.</small>
+                </div>
+
+                <div class="modal-actions">
+                    <button id="save-keys-btn" class="btn primary" onclick="saveKeys()">Save Keys</button>
+                    <button id="clear-keys-btn" class="btn danger" onclick="clearKeys()">Clear Keys</button>
+                </div>
+                <p id="settings-status" class="status-msg"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <main class="container">
+        <!-- Header -->
+        <header class="app-header">
+            <h1 class="logo">SnapDelhi</h1>
+            <p class="subtitle">
+                A photographer-first planner for <span id="rotating-text-wrapper" class="rotating-text-wrapper"></span>
+            </p>
+        </header>
+
+        <!-- Search Section -->
+        <section id="search-section" class="search-container">
+            <div class="input-wrapper place-wrapper">
+                <label for="place-input" class="sr-only">Search Place</label>
+                <input type="text" id="place-input" placeholder="Search a place (e.g. 'indiya gate')" autocomplete="off" oninput="handleSearchInput(event)">
+                <div id="suggestions-dropdown" class="dropdown hidden"></div>
+            </div>
+
+            <div class="input-wrapper date-wrapper">
+                <label for="date-input" class="sr-only">Select Date</label>
+                <input type="date" id="date-input" onchange="checkGenerateEnabled()">
+            </div>
+
+            <button id="generate-btn" class="btn primary large" disabled onclick="generatePlan()">Generate Snap Plan</button>
+        </section>
+
+        <!-- Error Container -->
+        <div id="error-container" class="error-msg hidden"></div>
+
+        <!-- Results Section -->
+        <section id="results-section" class="results-container hidden">
+            <div class="results-header">
+                <div class="title-row">
+                    <h2 id="result-place-name">Place Name</h2>
+                    <span id="result-date" class="badge date-badge">Date</span>
+                    <span id="cache-badge" class="badge cache-badge hidden">From Cache</span>
+                </div>
+                <p id="result-tagline" class="tagline">Tagline goes here...</p>
+                <button id="refresh-btn" class="btn secondary small hidden" onclick="generatePlan()">Refresh Data</button>
+            </div>
+
+            <div class="cards-grid">
+                <div class="card summary-card">
+                    <h3>Snapshot</h3>
+                    <p id="summary-text">Loading summary...</p>
+                </div>
+                <div class="card weather-card">
+                    <h3>Weather & Light</h3>
+                    <div id="weather-content"></div>
+                </div>
+                <div class="card safety-card">
+                    <h3>Safety & Scams</h3>
+                    <div id="safety-content"></div>
+                </div>
+                <div class="card photo-card">
+                    <h3>Photography Guide</h3>
+                    <div id="photo-content"></div>
+                </div>
+                <div class="card logistics-card">
+                    <h3>Logistics</h3>
+                    <div id="logistics-content"></div>
+                </div>
+                <div class="card facts-card">
+                    <h3>Did You Know?</h3>
+                    <div id="facts-content"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay hidden">
+        <div class="loader-content">
+            <div class="animated-dots">
+                <span></span><span></span><span></span>
+            </div>
+            <h2 id="loading-text">Scanning the city skies...</h2>
+        </div>
+    </div>
+
+    <script>
+        // --- State Management ---
+        const state = {
+            keys: {
+                perplexity: localStorage.getItem('snapdelhi_pplx_key') || '',
+                gemini: localStorage.getItem('snapdelhi_gemini_key') || ''
+            },
+            currentPlace: '',
+            selectedDate: '',
+            cache: JSON.parse(localStorage.getItem('snapdelhi_cache') || '{}')
+        };
+
+        // --- DOM Elements ---
+        const elements = {
+            settingsBtn: document.getElementById('settings-btn'),
+            settingsModal: document.getElementById('settings-modal'),
+            closeSettings: document.getElementById('close-settings'),
+            saveKeysBtn: document.getElementById('save-keys-btn'),
+            clearKeysBtn: document.getElementById('clear-keys-btn'),
+            perplexityInput: document.getElementById('perplexity-key'),
+            geminiInput: document.getElementById('gemini-key'),
+            settingsStatus: document.getElementById('settings-status'),
+            placeInput: document.getElementById('place-input'),
+            suggestionsDropdown: document.getElementById('suggestions-dropdown'),
+            dateInput: document.getElementById('date-input'),
+            generateBtn: document.getElementById('generate-btn'),
+            loadingOverlay: document.getElementById('loading-overlay'),
+            loadingText: document.getElementById('loading-text'),
+            resultsSection: document.getElementById('results-section'),
+            errorContainer: document.getElementById('error-container'),
+            resultPlaceName: document.getElementById('result-place-name'),
+            resultDate: document.getElementById('result-date'),
+            resultTagline: document.getElementById('result-tagline'),
+            cacheBadge: document.getElementById('cache-badge'),
+            refreshBtn: document.getElementById('refresh-btn'),
+            summaryText: document.getElementById('summary-text'),
+            weatherContent: document.getElementById('weather-content'),
+            safetyContent: document.getElementById('safety-content'),
+            photoContent: document.getElementById('photo-content'),
+            logisticsContent: document.getElementById('logistics-content'),
+            factsContent: document.getElementById('facts-content')
+        };
+
+        // --- Rotating Text Logic ---
+        function initRotatingText() {
+            const words = ["Delhi", "You", "Stories", "Memories"];
+            let currentWordIndex = 0;
+            const container = document.getElementById('rotating-text-wrapper');
+            if (!container) return;
+
+            function splitText(text) {
+                return text.split('').map((char, i) => {
+                    const span = document.createElement('span');
+                    span.textContent = char;
+                    span.className = 'char';
+                    span.style.transitionDelay = `${i * 0.05}s`;
+                    return span;
+                });
+            }
+
+            function animateText() {
+                const word = words[currentWordIndex];
+                container.innerHTML = '';
+                const chars = splitText(word);
+                chars.forEach(c => container.appendChild(c));
+                void container.offsetWidth;
+                chars.forEach(c => c.classList.add('in'));
+
+                setTimeout(() => {
+                    chars.forEach((c, i) => {
+                        c.style.transitionDelay = `${i * 0.05}s`;
+                        c.classList.remove('in');
+                        c.classList.add('out');
+                    });
+                    setTimeout(() => {
+                        currentWordIndex = (currentWordIndex + 1) % words.length;
+                        animateText();
+                    }, 500 + chars.length * 50);
+                }, 2000);
+            }
+            animateText();
+        }
+
+        // --- Vanilla Canvas Floating Lines Background (No Three.js) ---
+        function initCanvasLinesBackground() {
+            const container = document.getElementById('floating-lines-background');
+            const canvas = document.createElement('canvas');
+            container.appendChild(canvas);
+            const ctx = canvas.getContext('2d');
+
+            let width, height;
+            let mouseX = -1000;
+            let mouseY = -1000;
+
+            function resize() {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resize);
+            resize();
+
+            document.addEventListener('mousemove', (e) => {
+                mouseX = e.clientX;
+                mouseY = e.clientY;
+            });
+
+            const lines = [];
+            const lineCount = 15;
+            const colors = ['#474ba2', '#e947f5']; // Blue to Pink
+
+            for (let i = 0; i < lineCount; i++) {
+                lines.push({
+                    y: Math.random() * 100, // % height
+                    amp: 20 + Math.random() * 30,
+                    freq: 0.002 + Math.random() * 0.002,
+                    speed: 0.001 + Math.random() * 0.002,
+                    phase: Math.random() * Math.PI * 2,
+                    color: i % 2 === 0 ? colors[0] : colors[1]
+                });
+            }
+
+            let time = 0;
+
+            function animate() {
+                ctx.clearRect(0, 0, width, height);
+                ctx.globalAlpha = 0.3; // Low opacity for subtlety
+                ctx.lineWidth = 2;
+
+                lines.forEach(line => {
+                    ctx.beginPath();
+                    const baseY = (line.y / 100) * height;
+                    ctx.strokeStyle = line.color;
+
+                    for (let x = 0; x < width; x += 10) {
+                        // Sine wave
+                        let y = baseY + Math.sin(x * line.freq + time * line.speed + line.phase) * line.amp;
+
+                        // Mouse interaction (bend)
+                        const dx = x - mouseX;
+                        const dy = y - mouseY;
+                        const dist = Math.sqrt(dx * dx + dy * dy);
+                        const radius = 200;
+
+                        if (dist < radius) {
+                            const force = (1 - dist / radius);
+                            y += (mouseY - y) * force * 0.2;
+                        }
+
+                        if (x === 0) ctx.moveTo(x, y);
+                        else ctx.lineTo(x, y);
+                    }
+                    ctx.stroke();
+                });
+
+                time += 16;
+                requestAnimationFrame(animate);
+            }
+            animate();
+        }
+
+        // --- Initialize ---
+        document.addEventListener('DOMContentLoaded', () => {
+            initRotatingText();
+            initCanvasLinesBackground();
+        });
+
+        // --- Settings & Keys ---
+        function openSettings() {
+            elements.perplexityInput.value = state.keys.perplexity;
+            elements.geminiInput.value = state.keys.gemini;
+            elements.settingsModal.classList.remove('hidden');
+            elements.settingsStatus.textContent = '';
+        }
+
+        function closeSettings() {
+            elements.settingsModal.classList.add('hidden');
+        }
+
+        function saveKeys() {
+            const pKey = elements.perplexityInput.value.trim();
+            const gKey = elements.geminiInput.value.trim();
+            if (!pKey || !gKey) {
+                elements.settingsStatus.textContent = 'Both keys are required.';
+                elements.settingsStatus.style.color = 'var(--danger-color)';
+                return;
+            }
+            state.keys.perplexity = pKey;
+            state.keys.gemini = gKey;
+            localStorage.setItem('snapdelhi_pplx_key', pKey);
+            localStorage.setItem('snapdelhi_gemini_key', gKey);
+            elements.settingsStatus.textContent = 'Keys saved securely!';
+            elements.settingsStatus.style.color = 'var(--success-color)';
+            if (elements.errorContainer.textContent.includes('Settings')) {
+                elements.errorContainer.classList.add('hidden');
+            }
+            setTimeout(closeSettings, 1000);
+        }
+
+        function clearKeys() {
+            state.keys.perplexity = '';
+            state.keys.gemini = '';
+            localStorage.removeItem('snapdelhi_pplx_key');
+            localStorage.removeItem('snapdelhi_gemini_key');
+            elements.perplexityInput.value = '';
+            elements.geminiInput.value = '';
+            elements.settingsStatus.textContent = 'Keys cleared.';
+            elements.settingsStatus.style.color = 'var(--text-muted)';
+        }
+
+        // --- Search & Autocomplete ---
+        let debounceTimer;
+        function handleSearchInput(e) {
+            const query = e.target.value.trim();
+            if (query.length < 3) {
+                elements.suggestionsDropdown.classList.add('hidden');
+                return;
+            }
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(() => fetchSuggestions(query), 500);
+        }
+
+        async function fetchSuggestions(query) {
+            if (!state.keys.gemini) return;
+            try {
+                const prompt = `You are a helper for a Delhi travel app. The user typed "${query}". Return a JSON list of 3-5 valid, correctly spelled place names in Delhi that match this. Example output: ["India Gate", "Indira Gandhi Memorial"]. Only return the JSON array, no markdown.`;
+                const suggestions = await callGemini(prompt, true);
+                if (Array.isArray(suggestions) && suggestions.length > 0) {
+                    renderSuggestions(suggestions);
+                }
+            } catch (error) {
+                console.error("Autocomplete failed", error);
+            }
+        }
+
+        function renderSuggestions(list) {
+            elements.suggestionsDropdown.innerHTML = '';
+            list.forEach(place => {
+                const div = document.createElement('div');
+                div.className = 'dropdown-item';
+                div.textContent = place;
+                div.onclick = () => selectPlace(place);
+                elements.suggestionsDropdown.appendChild(div);
+            });
+            elements.suggestionsDropdown.classList.remove('hidden');
+        }
+
+        function selectPlace(place) {
+            state.currentPlace = place;
+            elements.placeInput.value = place;
+            elements.suggestionsDropdown.classList.add('hidden');
+            checkGenerateEnabled();
+        }
+
+        function checkGenerateEnabled() {
+            state.selectedDate = elements.dateInput.value;
+            if (elements.placeInput.value && state.selectedDate) {
+                elements.generateBtn.disabled = false;
+            } else {
+                elements.generateBtn.disabled = true;
+            }
+        }
+
+        // --- API Helpers ---
+        function extractJson(text) {
+            try { return JSON.parse(text); } catch (e) {
+                const match = text.match(/```json([\s\S]*?)```/);
+                if (match) { try { return JSON.parse(match[1]); } catch (e) { } }
+                const firstOpen = text.indexOf('{');
+                const firstArray = text.indexOf('[');
+                let start = -1, end = -1;
+                if (firstOpen !== -1 && (firstArray === -1 || firstOpen < firstArray)) { start = firstOpen; end = text.lastIndexOf('}'); }
+                else if (firstArray !== -1) { start = firstArray; end = text.lastIndexOf(']'); }
+                if (start !== -1 && end !== -1) { try { return JSON.parse(text.substring(start, end + 1)); } catch (e) { } }
+                throw new Error("Could not parse JSON response.");
+            }
+        }
+
+        async function callGemini(prompt, expectJson = false) {
+            if (!state.keys.gemini) throw new Error("Missing Gemini Key");
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${state.keys.gemini}`;
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+            });
+            if (!response.ok) throw new Error(`Gemini Error: ${response.statusText}`);
+            const data = await response.json();
+            const text = data.candidates[0].content.parts[0].text;
+            return expectJson ? extractJson(text) : text;
+        }
+
+        async function callPerplexity(query) {
+            if (!state.keys.perplexity) throw new Error("Missing Perplexity Key");
+            const url = 'https://api.perplexity.ai/chat/completions';
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${state.keys.perplexity}`, 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    model: 'sonar',
+                    messages: [
+                        { role: 'system', content: 'You are a helpful travel assistant for photographers in Delhi. Return strictly valid JSON.' },
+                        { role: 'user', content: query }
+                    ]
+                })
+            });
+            if (!response.ok) throw new Error(`Perplexity Error: ${response.statusText}`);
+            const data = await response.json();
+            return extractJson(data.choices[0].message.content);
+        }
+
+        // --- Main Flow ---
+        async function generatePlan() {
+            if (!state.keys.perplexity || !state.keys.gemini) {
+                showError("Please add your API keys in Settings first.");
+                return;
+            }
+            const place = elements.placeInput.value;
+            const date = elements.dateInput.value;
+            const cacheKey = `${place}_${date}`;
+
+            if (state.cache[cacheKey]) {
+                renderResults(state.cache[cacheKey], true);
+                return;
+            }
+
+            showLoading(true);
+            updateLoadingText("Normalizing location...");
+            elements.errorContainer.classList.add('hidden');
+            elements.resultsSection.classList.add('hidden');
+
+            try {
+                const normalizedPlace = await callGemini(`Normalize this place name in Delhi: "${place}". Return ONLY the name, nothing else.`);
+                state.currentPlace = normalizedPlace.trim();
+                updateLoadingText("Scanning the city skies & checking history...");
+
+                const perplexityPrompt = `Provide a detailed structured JSON report for a photographer visiting "${state.currentPlace}" in Delhi on ${date}. Include keys: weather, light (sunrise, sunset, golden_hour), safety, photography (tips, spots), logistics, news.`;
+                const geminiFunFactPrompt = `Tell me 2 short, fascinating historical or cultural fun facts about ${state.currentPlace} in Delhi. Return as a JSON array of strings.`;
+
+                const [perplexityData, funFacts] = await Promise.all([
+                    callPerplexity(perplexityPrompt),
+                    callGemini(geminiFunFactPrompt, true)
+                ]);
+
+                updateLoadingText("Synthesizing final plan...");
+                const summaryPrompt = `Act as a professional travel photographer. Read this data: ${JSON.stringify(perplexityData)}. Write a concise summary (max 3 sentences) and a catchy tagline. Return JSON: { "summary": "...", "tagline": "..." }`;
+                const summaryData = await callGemini(summaryPrompt, true);
+
+                const finalResult = {
+                    place: state.currentPlace,
+                    date: date,
+                    ...perplexityData,
+                    fun_facts: funFacts,
+                    summary: summaryData.summary,
+                    tagline: summaryData.tagline,
+                    timestamp: Date.now()
+                };
+
+                state.cache[cacheKey] = finalResult;
+                localStorage.setItem('snapdelhi_cache', JSON.stringify(state.cache));
+                renderResults(finalResult, false);
+
+            } catch (error) {
+                console.error(error);
+                showError(`Failed to generate plan: ${error.message}. Please check your keys and try again.`);
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        // --- UI Helpers ---
+        function showLoading(show) {
+            elements.loadingOverlay.classList.toggle('hidden', !show);
+        }
+        function updateLoadingText(text) {
+            elements.loadingText.textContent = text;
+        }
+        function showError(msg) {
+            elements.errorContainer.textContent = msg;
+            elements.errorContainer.classList.remove('hidden');
+        }
+
+        function renderResults(data, isCached) {
+            elements.resultPlaceName.textContent = data.place || state.currentPlace;
+            elements.resultDate.textContent = data.date ? new Date(data.date).toDateString() : '';
+            elements.resultTagline.textContent = data.tagline || 'Explore Delhi';
+            elements.cacheBadge.classList.toggle('hidden', !isCached);
+            elements.refreshBtn.classList.toggle('hidden', !isCached);
+            elements.summaryText.textContent = data.summary || 'No summary available.';
+
+            const weather = data.weather || {};
+            const light = data.light || {};
+            elements.weatherContent.innerHTML = `
+                <p><strong>Temp:</strong> ${weather.temp_min || '--'}°C - ${weather.temp_max || '--'}°C</p>
+                <p><strong>Conditions:</strong> ${weather.conditions || 'N/A'}</p>
+                <div class="timeline">
+                    <p>🌅 Rise: ${light.sunrise || '--'} | 🌇 Set: ${light.sunset || '--'}</p>
+                    <p>✨ Golden: ${light.golden_hour_morning || '--'} & ${light.golden_hour_evening || '--'}</p>
+                </div>`;
+
+            const safety = data.safety || {};
+            elements.safetyContent.innerHTML = `<ul>
+                ${safety.alerts ? `<li>⚠️ ${safety.alerts}</li>` : ''}
+                ${safety.scams_to_avoid ? `<li>🚫 ${safety.scams_to_avoid}</li>` : ''}
+                <li>✅ Safe areas: ${safety.safe_areas || 'Generally safe'}</li>
+            </ul>`;
+
+            const photo = data.photography || {};
+            elements.photoContent.innerHTML = `<ul>
+                ${(photo.best_spots || []).map(s => `<li>📍 ${s}</li>`).join('')}
+                ${(photo.composition_tips || []).map(t => `<li>📸 ${t}</li>`).join('')}
+            </ul>`;
+
+            const logistics = data.logistics || {};
+            elements.logisticsContent.innerHTML = `
+                <p>🚇 <strong>Metro:</strong> ${logistics.metro_station || 'N/A'}</p>
+                <p>🎟️ <strong>Entry:</strong> ${logistics.entry_fee || 'N/A'}</p>
+                <p>⏰ <strong>Timings:</strong> ${logistics.timings || 'N/A'}</p>`;
+
+            const facts = data.fun_facts || [];
+            elements.factsContent.innerHTML = `<ul>${facts.map(f => `<li>💡 ${f}</li>`).join('')}</ul>`;
+
+            elements.resultsSection.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
